@@ -1,0 +1,202 @@
+# 🔌 I2C Protocol Basics
+
+This document explains the **I2C (Inter-Integrated Circuit)** protocol in a simple and practical way.
+
+---
+
+## 🎯 What is I2C?
+
+I2C is a **serial communication protocol** used to connect low-speed devices like:
+
+* Sensors
+* EEPROM
+* RTC (Real-Time Clock)
+* ADC/DAC
+
+---
+
+## 🔧 Key Features
+
+* Uses only **2 wires**
+
+  * SDA → Data line
+  * SCL → Clock line
+* Supports **multiple devices**
+* Uses **master-slave communication**
+
+---
+
+## 🧠 Basic Terminology
+
+| Term     | Meaning                            |
+| -------- | ---------------------------------- |
+| Master   | Device that controls communication |
+| Slave    | Device that responds               |
+| Address  | Unique ID of slave device          |
+| ACK/NACK | Acknowledge signal                 |
+
+---
+
+## 🔄 I2C Communication Flow
+
+```text
+START → ADDRESS → ACK → DATA → ACK → STOP
+```
+
+---
+
+## 📡 Step-by-Step Working
+
+---
+
+### 🔹 1. START Condition
+
+* Master pulls SDA **low** while SCL is high
+
+```text
+SDA ↓ while SCL ↑
+```
+
+---
+
+### 🔹 2. Send Address
+
+* Master sends **7-bit or 10-bit address**
+* Last bit = Read/Write
+
+```text
+0 → Write  
+1 → Read
+```
+
+---
+
+### 🔹 3. ACK (Acknowledge)
+
+* Slave pulls SDA low to confirm
+
+```text
+ACK = success  
+NACK = no response
+```
+
+---
+
+### 🔹 4. Data Transfer
+
+* Data is sent **byte by byte (8 bits)**
+* Each byte followed by ACK
+
+---
+
+### 🔹 5. STOP Condition
+
+* Master releases SDA while SCL is high
+
+```text
+SDA ↑ while SCL ↑
+```
+
+---
+
+## 📊 Read vs Write
+
+---
+
+### 🔹 Write Operation
+
+```text
+START → ADDRESS + WRITE → ACK → DATA → ACK → STOP
+```
+
+---
+
+### 🔹 Read Operation
+
+```text
+START → ADDRESS + READ → ACK → DATA ← ACK → STOP
+```
+
+---
+
+## ⚡ Example
+
+```text
+Master → Sensor (0x48)
+
+START  
+Send 0x48 + WRITE  
+ACK  
+Send register address  
+ACK  
+Send data  
+ACK  
+STOP
+```
+
+---
+
+## 🧵 Important Signals
+
+| Signal | Description  |
+| ------ | ------------ |
+| SDA    | Serial Data  |
+| SCL    | Serial Clock |
+
+---
+
+## ⚠️ Important Points
+
+* Open-drain lines (need pull-up resistors)
+* Clock controlled by master
+* Multiple slaves possible
+* Speed:
+
+  * Standard → 100 kHz
+  * Fast → 400 kHz
+  * High-speed → 3.4 MHz
+
+---
+
+## 🧠 Advantages
+
+* Simple wiring
+* Multiple devices on same bus
+* Widely used in embedded systems
+
+---
+
+## ❌ Limitations
+
+* Slower than SPI
+* Limited distance
+* Address conflicts possible
+
+---
+
+## 🔁 Flow Summary
+
+```text
+Master initiates communication
+        ↓
+Send address + R/W bit
+        ↓
+Slave responds with ACK
+        ↓
+Data transfer (byte-wise)
+        ↓
+STOP condition ends communication
+```
+
+---
+
+## 🚀 Learning Outcome
+
+After this:
+
+* You understand how I2C works
+* You can debug I2C communication
+* You are ready for I2C driver development
+
+---
+

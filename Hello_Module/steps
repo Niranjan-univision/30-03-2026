@@ -1,0 +1,195 @@
+# 🧩 Adding a Custom Kernel Driver in Buildroot (Built-In)
+
+This guide explains how to integrate a custom Linux kernel driver directly into the kernel (built-in) using Buildroot.
+
+---
+
+## 🎯 Objective
+
+* Add a custom driver (`hello_driver.c`) into the Linux kernel
+* Enable it via kernel configuration
+* Build full Buildroot image
+* Boot and verify driver logs
+
+---
+
+## 📁 Step-by-Step Procedure
+
+---
+
+### 🔹 Step 1: Navigate to Kernel Source
+
+```bash
+cd buildroot/output/build/linux-*/drivers/misc
+```
+
+---
+
+### 🔹 Step 2: Create Driver File
+
+```bash
+vim hello_driver.c
+```
+
+👉 Example driver:
+
+```c
+#include <linux/module.h>
+#include <linux/kernel.h>
+
+static int __init hello_init(void)
+{
+    printk(KERN_INFO "Hello Driver Loaded\n");
+    return 0;
+}
+
+static void __exit hello_exit(void)
+{
+    printk(KERN_INFO "Hello Driver Unloaded\n");
+}
+
+module_init(hello_init);
+module_exit(hello_exit);
+
+MODULE_LICENSE("GPL");
+```
+
+---
+
+### 🔹 Step 3: Add Entry in Kconfig
+
+```bash
+vim drivers/misc/Kconfig
+```
+
+Add:
+
+```text
+config HELLO_DRIVER
+    bool "Hello Driver"
+    default y
+    help
+      Simple hello world driver
+```
+
+---
+
+### 🔹 Step 4: Add Entry in Makefile
+
+```bash
+vim drivers/misc/Makefile
+```
+
+Add:
+
+```makefile
+obj-$(CONFIG_HELLO_DRIVER) += hello_driver.o
+```
+
+---
+
+### 🔹 Step 5: Enable Driver in Kernel Config
+
+```bash
+make linux-menuconfig
+```
+
+Navigate:
+
+```text
+Device Drivers  --->
+    Misc devices  --->
+        <*> Hello Driver
+```
+
+---
+
+### 🔹 Step 6: Build Full Image
+
+```bash
+make
+```
+
+👉 This builds:
+
+* Toolchain
+* Kernel (with your driver)
+* Root filesystem
+* Bootable image
+
+---
+
+### 🔹 Step 7: Flash Image to SD Card
+
+```bash
+ls output/images/
+
+sudo dd if=output/images/sdcard.img of=/dev/sdX bs=4M status=progress
+sync
+```
+
+⚠️ Replace `/dev/sdX` with your actual SD card device.
+
+---
+
+### 🔹 Step 8: Boot the Board
+
+* Insert SD card
+* Power on the board
+* Connect serial console
+
+---
+
+### 🔹 Step 9: Verify Driver
+
+```bash
+dmesg | grep Hello
+```
+
+👉 Expected output:
+
+```text
+Hello Driver Loaded
+```
+
+---
+
+## 🔁 Flow Summary
+
+```text
+hello_driver.c
+   ↓
+Kconfig (add option)
+   ↓
+Makefile (link object)
+   ↓
+make linux-menuconfig (enable driver)
+   ↓
+make (full build)
+   ↓
+Flash SD card
+   ↓
+Boot system
+   ↓
+dmesg → verify driver
+```
+
+---
+
+## 🧠 Key Concepts
+
+* **Kconfig** → Adds configuration option
+* **Makefile** → Links driver object file
+* **menuconfig** → Enables driver
+* **Built-in driver (`<*>`)** → Compiled into kernel image
+
+---
+
+## ⚠️ Notes
+
+* Changes inside `output/build/linux-*` are temporary
+* Rebuilding Buildroot may overwrite changes
+* For permanent integration, patch the kernel or use a custom layer
+
+---
+
